@@ -11,11 +11,16 @@
 <h2>Add New Art</h2>
 <hr>
 <form th:action="@{/inventory/add}" th:object="${art}" method="post">
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    <ul th:if="${#fields.hasErrors('*')}">
+        <li th:each="err : ${#fields.errors('*')}" th:text="${err}">Input is incorrect</li>
+    </ul>
+    <input type="hidden" th:field="*{id}" />
     <div class="mb-3">
-        <label for="id" class="form-label">ID</label>
-        <input id="id" type="text" class="form-control" th:field="*{id}" required maxlength="10">
-        <span class="error" th:if="${#fields.hasErrors('id')}"
-              th:errors="*{id}">Error</span>
+        <label for="id" class="form-label">Art ID</label>
+        <input id="id" type="text" class="form-control" th:field="*{artId}" required maxlength="10">
+        <span class="error" th:if="${#fields.hasErrors('artId')}"
+              th:errors="*{artId}">Error</span>
     </div>
     <div class="mb-3">
         <label for="artType" class="form-label">Type:</label>

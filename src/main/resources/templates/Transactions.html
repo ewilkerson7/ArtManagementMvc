@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Transaction Management</title>
+    <link rel="stylesheet" th:href="@{/webjars/github-com-twbs-bootstrap-/5.3.8/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/datatables/2.3.7/css/dataTables.bootstrap5.min.css}"/>
+</head>
+<body class="container mt-5">
+<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+<h2>Art Transactions</h2>
+<a th:href="@{/transactions/add}" class="btn btn-primary mb-3">Add New Transaction</a>
+<a th:href="@{/inventory}" class="btn btn-outline-secondary mb-3 ms-2">Back to Inventory</a>
+<hr>
+
+<table id="transactionsTable" class="table table-striped table-bordered">
+    <thead class="table-dark">
+    <tr>
+        <th>Transaction ID</th>
+        <th>Customer</th>
+        <th>Art Pieces</th>
+        <th>Date</th>
+        <th>Status</th>
+        <th>Total Price</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="txn : ${transactions}">
+        <td th:text="${txn.transactionId}"></td>
+        <td th:text="${txn.customer != null ? txn.customer.firstName + ' ' + txn.customer.lastName : 'N/A'}"></td>
+        <td>
+            <span th:if="${txn.artPieces == null or txn.artPieces.isEmpty()}">None</span>
+            <span th:each="art, iterStat : ${txn.artPieces}"
+                  th:text="${art.title + (!iterStat.last ? ', ' : '')}"></span>
+        </td>
+        <td th:text="${txn.transactionDate != null ? txn.transactionDate : 'Pending'}"></td>
+        <td>
+            <span th:if="${txn.transactionDate != null}" class="badge bg-success">Completed</span>
+            <span th:if="${txn.transactionDate == null}" class="badge bg-warning text-dark">Incomplete</span>
+        </td>
+        <td th:text="${txn.transactionPrice != null ? '$' + #numbers.formatDecimal(txn.transactionPrice, 1, 2) : '$0.00'}"></td>
+        <td>
+            <a th:href="@{/transactions/{id}(id=${txn.id})}" class="btn btn-sm btn-info">View</a>
+            <a th:href="@{/transactions/edit/{id}(id=${txn.id})}" class="btn btn-sm btn-warning">Edit</a>
+            <a th:href="@{/transactions/delete/{id}(id=${txn.id})}" class="btn btn-sm btn-danger"
+               onclick="return confirm('Are you sure you want to delete this transaction?');">Delete</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<script type="text/javascript" th:src="@{/webjars/jquery/4.0.0/dist/jquery.min.js}"></script>
+<script type="text/javascript" th:src="@{/webjars/github-com-twbs-bootstrap-/5.3.8/js/bootstrap.min.js}"></script>
+<script type="text/javascript" th:src="@{/webjars/datatables/2.3.7/js/dataTables.min.js}"></script>
+<script type="text/javascript" th:src="@{/webjars/datatables/2.3.7/js/dataTables.bootstrap5.min.js}"></script>
+<script>
+    $(document).ready(function() {
+        $('#transactionsTable').DataTable({
+            "pageLength": 10,
+            "ordering": true
+        });
+    });
+</script>
+</body>
+</html>

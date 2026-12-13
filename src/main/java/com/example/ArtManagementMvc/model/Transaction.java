@@ -1,11 +1,24 @@
 package com.example.ArtManagementMvc.model;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
 import java.time.LocalDate;
 import java.util.List;
 
 @Entity
 public class Transaction {
+    
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(length = 8, nullable = false, unique = true)
+    @NotBlank(message = "Transaction Id is required")
+    @Pattern(
+            regexp = "^TXN-\\d{4}$",
+            message = "transactionId must be 8 chars, starts with 'TXN-'."
+    )
     private String transactionId;
 
     @Embedded
@@ -23,6 +36,13 @@ public class Transaction {
     private Double transactionPrice;
 
     // Getters and Setters
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
     public String getTransactionId() {
         return transactionId;

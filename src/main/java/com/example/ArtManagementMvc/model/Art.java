@@ -10,13 +10,16 @@ import jakarta.validation.constraints.Positive;
 @DiscriminatorColumn(name = "art_type", discriminatorType = DiscriminatorType.STRING)
 public abstract class Art {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
     @Column(length = 10, nullable = false, unique = true)
     @NotBlank(message = "Art Number is required")
     @Pattern(
             regexp = "^ART\\d{7}$",
-            message = "Id must be 10 chars, starts with 'ART'."
+            message = "Art_id must be 10 chars, starts with 'ART'."
     )
-    private String id;
+    private String artId;
 
     @Column(name = "art_type", insertable = false, updatable = false)
     private String artType;
@@ -38,13 +41,20 @@ public abstract class Art {
     private String authorName;
 
     // Getters and Setters omitted for brevity
-
-    public String getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Integer id) {
         this.id = id;
+    }
+
+    public String getArtId() {
+        return artId;
+    }
+
+    public void setArtId(String artId) {
+        this.artId = artId;
     }
 
     public String getArtType() {

@@ -11,7 +11,7 @@
     <div class="card-body">
         <h5 class="card-title" th:text="${art.title}">Title</h5>
         <h6 class="card-subtitle mb-2 text-muted" th:text="${art.authorName}">Author</h6>
-        <p class="card-text"><strong>ID:</strong> <span th:text="${art.id}"></span></p>
+        <p class="card-text"><strong>Art ID:</strong> <span th:text="${art.artId}"></span></p>
         <input type="hidden" th:field="*{art.artType}" />
         <p class="card-text"><strong>Type:</strong> <span th:text="${art.artType}"></span></p>
         <p class="card-text"><strong>Year:</strong> <span th:text="${art.yearCreated}"></span></p>

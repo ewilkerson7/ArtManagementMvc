@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Transaction Details</title>
+    <link rel="stylesheet" th:href="@{/webjars/github-com-twbs-bootstrap-/5.3.8/css/bootstrap.min.css}"/>
+</head>
+<body class="container mt-5">
+<h2>Transaction Details</h2>
+<hr>
+
+<div class="card mb-4" th:object="${transaction}">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong th:text="*{transactionId}">TXN-0000</strong>
+        <span th:if="*{transactionDate != null}" class="badge bg-success">Completed</span>
+        <span th:if="*{transactionDate == null}" class="badge bg-warning text-dark">Incomplete</span>
+    </div>
+    <div class="card-body">
+        <h5 class="card-title">Customer Information</h5>
+        <p class="mb-1"><strong>Name:</strong>
+            <span th:text="*{customer != null ? customer.firstName + ' ' + customer.lastName : 'N/A'}"></span>
+        </p>
+        <p class="mb-1"><strong>Email:</strong>
+            <span th:text="*{customer != null ? customer.email : 'N/A'}"></span>
+        </p>
+        <p class="mb-3"><strong>Phone:</strong>
+            <span th:text="*{customer != null ? customer.phoneNumber : 'N/A'}"></span>
+        </p>
+
+        <h5 class="card-title">Payment &amp; Schedule</h5>
+        <p class="mb-1"><strong>Transaction Date:</strong>
+            <span th:text="*{transactionDate != null ? transactionDate : 'Not yet completed'}"></span>
+        </p>
+        <p class="mb-3"><strong>Total Price:</strong>
+            <span th:text="*{transactionPrice != null ? '$' + #numbers.formatDecimal(transactionPrice, 1, 2) : '$0.00'}"></span>
+        </p>
+
+        <h5 class="card-title">Purchased Art Pieces</h5>
+        <table class="table table-sm table-bordered mt-2" th:if="*{artPieces != null and !artPieces.isEmpty()}">
+            <thead class="table-light">
+            <tr>
+                <th>Art ID</th>
+                <th>Type</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>List Price</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="art : *{artPieces}">
+                <td th:text="${art.artId}"></td>
+                <td th:text="${art.artType}"></td>
+                <td th:text="${art.title}"></td>
+                <td th:text="${art.authorName}"></td>
+                <td th:text="${'$' + #numbers.formatDecimal(art.price, 1, 2)}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="*{artPieces == null or artPieces.isEmpty()}" class="text-muted">No art pieces attached to this transaction.</p>
+    </div>
+</div>
+
+<a th:href="@{/transactions/edit/{id}(id=${transaction.id})}" class="btn btn-warning">Edit Transaction</a>
+<a th:href="@{/transactions}" class="btn btn-secondary">Back to Transactions</a>
+</body>
+</html>

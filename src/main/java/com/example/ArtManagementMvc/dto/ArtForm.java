@@ -1,6 +1,9 @@
 package com.example.ArtManagementMvc.dto;
 
+import io.micrometer.common.util.StringUtils;
 import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -8,14 +11,19 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 
 public class ArtForm {
+    private static final org.apache.log4j.Logger logger = org.apache.log4j.Logger.getLogger(ArtForm.class);
+
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
     @Column(length = 10, nullable = false, unique = true)
     @NotBlank(message = "Art Number is required")
     @Pattern(
             regexp = "^ART\\d{7}$",
-            message = "Id must be 10 chars, starts with 'ART'."
+            message = "Art_id must be 10 chars, starts with 'ART'."
     )
-    private String id;
+    private String artId;
 
     @Column(name = "art_type", insertable = false, updatable = false)
     private String artType;
@@ -48,12 +56,29 @@ public class ArtForm {
 
     // Getters and Setters omitted for brevity
 
-    public String getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Integer id) {
         this.id = id;
+    }
+
+    public String getArtId() {
+        return artId;
+    }
+
+    public void setArtId(String artId) {
+        if (StringUtils.isBlank(artId)) {
+            IllegalArgumentException ex = new IllegalArgumentException(
+                    "artId cannot be null, empty or only have white space."
+            );
+            logger.error(ex.getMessage(), ex);
+            throw ex;
+        }
+
+
+        this.artId = artId;
     }
 
     public String getArtType() {
@@ -61,6 +86,15 @@ public class ArtForm {
     }
 
     public void setArtType(String artType) {
+
+        if (StringUtils.isBlank(artType)) {
+            IllegalArgumentException ex = new IllegalArgumentException(
+                    "artType cannot be null, empty or only have white space."
+            );
+            logger.error(ex.getMessage(), ex);
+            throw ex;
+        }
+
         this.artType = artType;
     }
 
@@ -77,7 +111,16 @@ public class ArtForm {
     }
 
     public void setYearCreated(int yearCreated) {
-        this.yearCreated = yearCreated;
+
+        if (yearCreated > 0) {
+            this.yearCreated = yearCreated;
+        } else {
+            IllegalArgumentException ex = new IllegalArgumentException("yearCreated must be positive.");
+            logger.error(ex.getMessage(), ex);
+            throw ex;
+        }
+
+
     }
 
     public String getTitle() {
@@ -85,6 +128,15 @@ public class ArtForm {
     }
 
     public void setTitle(String title) {
+
+        if (StringUtils.isBlank(title)) {
+            IllegalArgumentException ex = new IllegalArgumentException(
+                    "title cannot be null, empty or only have white space."
+            );
+            logger.error(ex.getMessage(), ex);
+            throw ex;
+        }
+
         this.title = title;
     }
 
@@ -93,6 +145,14 @@ public class ArtForm {
     }
 
     public void setDescription(String description) {
+        if (StringUtils.isBlank(description)) {
+            IllegalArgumentException ex = new IllegalArgumentException(
+                    "description cannot be null, empty or only have white space."
+            );
+            logger.error(ex.getMessage(), ex);
+            throw ex;
+        }
+
         this.description = description;
     }
 
@@ -101,6 +161,14 @@ public class ArtForm {
     }
 
     public void setAuthorName(String authorName) {
+        if (StringUtils.isBlank(authorName)) {
+            IllegalArgumentException ex = new IllegalArgumentException(
+                    "authorName cannot be null, empty or only have white space."
+            );
+            logger.error(ex.getMessage(), ex);
+            throw ex;
+        }
+
         this.authorName = authorName;
     }
 
@@ -125,6 +193,7 @@ public class ArtForm {
     }
 
     public void setStyle(String style) {
+
         this.style = style;
     }
 
