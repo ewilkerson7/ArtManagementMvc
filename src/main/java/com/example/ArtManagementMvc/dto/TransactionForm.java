@@ -4,6 +4,7 @@ import io.micrometer.common.util.StringUtils;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ public class TransactionForm {
     private List<ArtForm> artPieces;
     private List<Integer> selectedArtIds = new ArrayList<>();
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate transactionDate; // Null means incomplete
     private Double transactionPrice;
 
@@ -122,14 +124,6 @@ public class TransactionForm {
 
     public void setTransactionDate(LocalDate transactionDate) {
 
-/*        if (transactionDate == null) {
-            IllegalArgumentException ex = new IllegalArgumentException(
-                    "transactionDate cannot be null LocalDate."
-            );
-            logger.error(ex.getMessage(), ex);
-            throw ex;
-        }
-*/
         this.transactionDate = transactionDate;
     }
 
@@ -139,13 +133,13 @@ public class TransactionForm {
 
     public void setTransactionPrice(Double transactionPrice) {
 
- //       if (transactionPrice > 0) {
+        if (transactionPrice > 0) {
             this.transactionPrice = transactionPrice;
- //       } else {
- //           IllegalArgumentException ex = new IllegalArgumentException("transactionPrice must be positive.");
- //           logger.error(ex.getMessage(), ex);
- //           throw ex;
-  //      }
+       } else {
+            IllegalArgumentException ex = new IllegalArgumentException("transactionPrice must be positive.");
+            logger.error(ex.getMessage(), ex);
+           throw ex;
+        }
 
 
     }

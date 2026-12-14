@@ -81,8 +81,13 @@ public class TransactionService {
         }
 
         try {
-           // Transaction completeTransaction = completeTransaction(transaction.getId());
-            return transactionRepo.save(transaction);
+
+            Transaction t = transactionRepo.save(transaction);
+
+            if(transaction.getTransactionDate() != null)
+                t = completeTransaction(transaction.getId());
+
+            return t;
         } catch (Exception e) {
             String error = "updateTransaction Error: " + e.getMessage();
             logger.error(error, e);
