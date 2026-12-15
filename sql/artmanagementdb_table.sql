@@ -16,6 +16,7 @@ CREATE TABLE art
     title             VARCHAR(255),
     description       VARCHAR(500),
     author_name       VARCHAR(255),
+    available         BOOLEAN,
     style             VARCHAR(255),
     technique         VARCHAR(255),
     category          VARCHAR(255),

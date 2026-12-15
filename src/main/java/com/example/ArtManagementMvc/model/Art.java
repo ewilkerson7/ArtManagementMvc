@@ -40,6 +40,8 @@ public abstract class Art {
     @NotBlank(message = "Author Name is required")
     private String authorName;
 
+    private boolean available = true;
+
     // Getters and Setters omitted for brevity
     public Integer getId() {
         return id;
@@ -103,6 +105,14 @@ public abstract class Art {
 
     public void setAuthorName(String authorName) {
         this.authorName = authorName;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
     }
 
     @Override

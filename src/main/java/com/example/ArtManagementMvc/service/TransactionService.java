@@ -12,7 +12,10 @@ import com.example.ArtManagementMvc.repository.TransactionRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,6 +65,20 @@ public class TransactionService {
         }
 
         try {
+
+            LocalDate existingDbDate = transactionRepo.findTransactionDateById(transaction.getId());
+            if (existingDbDate != null) {
+                InvalidTransactionException ex = new InvalidTransactionException("Transaction is already completed.");
+                logger.error(ex.getMessage(), ex);
+                throw ex;
+            }
+
+            if (transaction.getTransactionDate() != null) {
+                return completeTransaction(transaction);
+            }
+
+            transaction.setTransactionDate(null);
+
             return transactionRepo.save(transaction);
         } catch (Exception e) {
             String error = "addTransaction Error: " + e.getMessage();
@@ -82,12 +99,21 @@ public class TransactionService {
 
         try {
 
-            Transaction t = transactionRepo.save(transaction);
+            LocalDate existingDbDate = transactionRepo.findTransactionDateById(transaction.getId());
+            if (existingDbDate != null) {
+                InvalidTransactionException ex = new InvalidTransactionException("Transaction is already completed.");
+                logger.error(ex.getMessage(), ex);
+                throw ex;
+            }
 
-            if(transaction.getTransactionDate() != null)
-                t = completeTransaction(transaction.getId());
+            if (transaction.getTransactionDate() != null) {
+                return completeTransaction(transaction);
+            }
 
-            return t;
+            transaction.setTransactionDate(null);
+
+            return transactionRepo.save(transaction);
+
         } catch (Exception e) {
             String error = "updateTransaction Error: " + e.getMessage();
             logger.error(error, e);
@@ -126,38 +152,49 @@ public class TransactionService {
                 }
             }
         }
-        return total;
+        return BigDecimal.valueOf(total)
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
-    public Transaction completeTransaction(int id) {
-        Transaction t = transactionRepo.findById(id)
-                .orElseThrow(() -> {
-                    InvalidTransOperationException ex = new InvalidTransOperationException("Transaction not found on complete");
-                    logger.error(ex.getMessage(), ex);
-                    return ex;
-                });
-
-        if (t.getTransactionDate() != null) {
-            InvalidTransactionException ex = new InvalidTransactionException("Transaction is already completed.");
+    public Transaction completeTransaction(Transaction t) {
+        if (t.getId() != null && !transactionRepo.existsById(t.getId())) {
+            IllegalArgumentException ex = new IllegalArgumentException(
+                    "Transaction not found for update."
+            );
             logger.error(ex.getMessage(), ex);
             throw ex;
         }
 
-        // Verify all art pieces are still available
-        for (Art art : t.getArtPieces()) {
-            if (!artRepo.existsById(art.getId())) {
-                InvalidTransactionException ex = new InvalidTransactionException("Art work " + art.getId() + " is no longer in available list.");
+        try {
+
+            LocalDate existingDbDate = transactionRepo.findTransactionDateById(t.getId());
+            if (existingDbDate != null) {
+                InvalidTransactionException ex = new InvalidTransactionException("Transaction is already completed.");
                 logger.error(ex.getMessage(), ex);
                 throw ex;
             }
+
+            for (Art art : t.getArtPieces()) {
+                if (!art.isAvailable()) {
+                    InvalidTransactionException ex = new InvalidTransactionException("Art work " + art.getId() + " is no longer in available list.");
+                    logger.error(ex.getMessage(), ex);
+                    throw ex;
+                }
+                art.setAvailable(false);
+                artRepo.save(art);
+            }
+
+            t.setTransactionPrice(calculateTransactionPrice(t));
+            t.setTransactionDate(LocalDate.now()); // Sets date and signifies completion[cite: 1]
+
+            return transactionRepo.saveAndFlush(t);
+
+        } catch (Exception e) {
+            String error = "completeTransaction Error: " + e.getMessage();
+            logger.error(error, e);
+            throw e;
         }
 
-        t.setTransactionPrice(calculateTransactionPrice(t));
-        t.setTransactionDate(LocalDate.now()); // Sets date and signifies completion[cite: 1]
-
-        // Remove art from inventory upon completion
-        artRepo.deleteAll(t.getArtPieces()); //[cite: 1]
-
-        return transactionRepo.save(t);
     }
 }

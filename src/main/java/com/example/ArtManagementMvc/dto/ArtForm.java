@@ -44,6 +44,8 @@ public class ArtForm {
     @NotBlank(message = "Author Name is required")
     private String authorName;
 
+    private boolean available = true;
+
     private double heightInches;
     private double widthInches;
     private String style;
@@ -171,6 +173,15 @@ public class ArtForm {
 
         this.authorName = authorName;
     }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
 
     public double getHeightInches() {
         return heightInches;

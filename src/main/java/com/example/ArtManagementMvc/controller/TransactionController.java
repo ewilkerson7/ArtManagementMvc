@@ -3,6 +3,8 @@ package com.example.ArtManagementMvc.controller;
 import com.example.ArtManagementMvc.dto.ArtForm;
 import com.example.ArtManagementMvc.dto.TransactionForm;
 import com.example.ArtManagementMvc.exception.DuplicateObjectException;
+import com.example.ArtManagementMvc.exception.InvalidTransOperationException;
+import com.example.ArtManagementMvc.exception.InvalidTransactionException;
 import com.example.ArtManagementMvc.model.Art;
 import com.example.ArtManagementMvc.model.Customer;
 import com.example.ArtManagementMvc.model.Transaction;
@@ -61,7 +63,8 @@ public class TransactionController {
         TransactionForm form = new TransactionForm();
         form.setCustomer(new Customer());
         model.addAttribute("transaction", form);
-        model.addAttribute("availableArts", artService.findAllArts());
+        List<Art> availableArts = artService.findAllArts().stream().filter(Art::isAvailable).collect(Collectors.toList());
+        model.addAttribute("availableArts", availableArts);
         return "TransactionAdd";
     }
 
@@ -91,7 +94,7 @@ public class TransactionController {
 
             transactionService.addTransaction(transaction);
 
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | InvalidTransactionException | InvalidTransOperationException e) {
             logger.error("Transaction error: ", e);
             model.addAttribute("errorMessage", "Transaction error: " + e.getMessage());
             model.addAttribute("availableArts", artService.findAllArts());
@@ -152,6 +155,7 @@ public class TransactionController {
                         return ex;
                     });
 
+            existing.setId(form.getId());
             existing.setTransactionId(form.getTransactionId().trim().toUpperCase());
             existing.setCustomer(form.getCustomer());
             existing.setTransactionDate(form.getTransactionDate());
@@ -162,7 +166,7 @@ public class TransactionController {
 
             transactionService.updateTransaction(existing);
 
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | InvalidTransactionException | InvalidTransOperationException e) {
             logger.error("Transaction error: ", e);
             model.addAttribute("errorMessage", "Transaction error: " + e.getMessage());
             model.addAttribute("availableArts", artService.findAllArts());
@@ -235,6 +239,7 @@ public class TransactionController {
                 af.setTitle(art.getTitle());
                 af.setAuthorName(art.getAuthorName());
                 af.setPrice(art.getPrice());
+                af.setAvailable(art.isAvailable());
                 artForms.add(af);
             }
         }
